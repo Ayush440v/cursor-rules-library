@@ -1,0 +1,38 @@
+---
+description: "FastAPI backend rules: routers, Pydantic, dependency injection, security, and performance."
+globs:
+  - "apps/*-fastapi/**"
+  - "backend/**/fastapi/**"
+---
+
+# Structure
+- `app/{main.py, api/routers, core/config.py, models, schemas, services, repositories, deps, middlewares, tests}`.
+- Pydantic v2 strict models; `from_attributes=True` for ORM.
+
+# Routers & deps
+- Split routers by domain; prefix with `/v1/...`.
+- Use dependency injection for DB session, auth, and settings.
+
+# Security
+- OAuth2/JWT; short TTL access tokens + refresh flow.
+- Validate scopes; HMAC for webhooks with replay protection.
+- CORS allowlist; rate-limit important endpoints.
+
+# Validation & errors
+- Validate all payloads via Pydantic; custom exception handlers mapping to standard error envelope.
+
+# Performance
+- Uvicorn/Gunicorn workers tuned per CPU; keep async I/O non-blocking.
+- DB: async drivers or threadpool executors if sync ORM.
+- Add caching for read-heavy endpoints with TTL and invalidation hooks.
+
+# Observability
+- Structured logs + request IDs middleware.
+- `/healthz` and `/readyz`; Prometheus metrics.
+
+# Testing
+- pytest with httpx/anyio; test client fixtures.
+- Contract tests vs OpenAPI.
+
+# AI-augment (Cursor)
+- Generate routers + schema pairs from OpenAPI and create table tests for edge cases.

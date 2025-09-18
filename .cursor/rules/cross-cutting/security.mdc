@@ -1,0 +1,53 @@
+---
+description: "Security engineering rules: secrets, authN/Z, appsec, supply chain, and threat modeling."
+globs:
+  - "**/*"
+---
+
+# Principles
+- Default **deny by default**, **least privilege**, **need-to-know**, and **secure by design**.
+- Treat all inputs as untrusted; validate, sanitize, and limit resources.
+
+# Secrets & config
+- No secrets in code, logs, issues, or CI variables without protection. Use a secret manager (AWS Secrets Manager/Parameter Store, Vault).
+- Rotate secrets; version configs; never echo secrets in CI logs.
+
+# Authentication & authorization
+- Prefer OIDC/OAuth2/JWT for services; short-lived tokens with rotation and audience/issuer checks.
+- Centralized RBAC/ABAC policy store; authorization checks at boundaries (API gateway/middleware) **and** in business logic for critical paths.
+- Webhooks: HMAC signatures + timestamp + replay window verification.
+
+# Data protection
+- Encrypt in transit (TLS 1.2+), at rest via KMS. Limit cipher suites to secure defaults.
+- Field-level encryption for highly sensitive data where feasible. Tokenize when sharing with vendors.
+- PII/PHI tagging; maintain data maps, retention, and lawful basis documents.
+
+# AppSec checklist (for every new feature)
+- Input validation at edges (schema-based); output encoding for rendered content.
+- Avoid SSRF, RCE, path traversal; denylist outbound network from app containers unless needed.
+- Enforce **CSP**, **HSTS**, **X-Frame-Options**, **X-Content-Type-Options**, **Referrer-Policy**.
+- File uploads: validate size/MIME, scan if required, store off-app (S3), presigned URLs.
+
+# Rate limiting & abuse prevention
+- Per-IP/account limits on auth and write-heavy routes; CAPTCHA/challenge for suspicious spikes.
+- Idempotency keys for replay-sensitive endpoints.
+
+# Supply chain security
+- Pin dependencies; use `npm/yarn/pip/poetry` lockfiles. Enable Dependabot/Renovate with security-only PRs auto-created.
+- Run SCA (dependency scanning) + SAST in CI. Block merges on critical vulns; document temporary ignores with expiry.
+
+# Infra & runtime
+- Minimal base images; drop root; read-only file systems; seccomp/apparmor where possible.
+- Network segmentation; security groups narrowed to least privilege.
+- Centralized logging with immutable storage; tamper-evident controls for audit logs.
+
+# Threat modeling & reviews
+- For meaningful changes, add a short **threat model**: assets, entry points, trust boundaries, mitigations, residual risk.
+- Security review gates for external-facing features and data flows.
+
+# Incident readiness
+- Runbooks for auth compromise, data leak, key rotation, dependency 0-days.
+- Tabletop exercises quarterly; record lessons learned and update controls.
+
+# AI-augment (Cursor)
+- Ask Cursor to produce appsec checklists per PR diff, search for secret patterns, and generate CSP proposals from route inventory.

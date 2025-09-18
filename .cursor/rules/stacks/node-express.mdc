@@ -1,0 +1,66 @@
+---
+description: "Node.js + Express backend rules: structure, security, testing, and runtime standards."
+globs:
+  - "apps/*-api/**"
+  - "services/*-express/**"
+  - "backend/**/express/**"
+---
+
+# Tech baseline
+- Node LTS, ESM or TS (ts-node/esbuild/tsc) with strict TS.
+- Structure: src/{app.ts, server.ts}/, src/routes, src/controllers, src/services, src/repositories, src/middleware, src/config, src/utils, src/types, tests/**.
+- Env via dotenv/12-factor; no defaults for secrets.
+
+# Express patterns
+- Centralized error handler (map to consistent JSON error contract).
+- Async handlers wrapped (e.g., asyncHandler) to avoid unhandled rejections.
+- Minimal logic in routes; delegate to controllers/services.
+- Middleware order: security → parsing → compression → cors → auth → rate-limit → app routes → 404 → error handler.
+
+# Security
+- Use helmet with sensible defaults; CORS allowlist, methods, headers.
+- Rate limit & request size limits per route class (auth, file, public).
+- Validate **every** input with Zod/Yup/JSON Schema at edges.
+- Sanitize headers/params/body; reject unknown fields in strict routes.
+- CSRF: required for cookie-based sessions; otherwise use stateless JWT with short TTL + rotation + audience/issuer checks.
+
+# Data layer
+- Use parameterized queries or ORM (Prisma/TypeORM/Drizzle) with migrations.
+- Repository pattern: services depend on interfaces; enable test doubles.
+- Transactions for multi-write flows; idempotency keys for external-facing writes.
+
+# Observability
+- Pino/winston structured logs; include reqId, userId (if any), route, latency.
+- Expose `/healthz` (quick) and `/readyz` (deps check). Protect non-public probes.
+- Metrics via Prometheus client (histograms for latency per route).
+
+# Performance
+- Enable gzip/br compression; ETag/Cache-Control for GETs where safe.
+- Avoid N+1 in repositories; prefer `.select` & joins.
+- Stream large payloads and file downloads.
+- Use `NODE_OPTIONS=--max-old-space-size` tuning only after measurement.
+
+# Testing
+- Unit: controllers/services with test doubles.
+- Integration: supertest against in-memory/ephemeral DB.
+- Contract tests for OpenAPI compliance.
+- Seed realistic fixtures; run in CI with `npm run test:ci`.
+
+# API discipline
+- Maintain `/openapi.yaml`; generate types from spec (e.g., openapi-typescript).
+- Version routes: `/v1`, deprecate with headers + docs.
+- Consistent error shape: `{ error: { code, message, details? } }`.
+
+# AuthN/Z
+- JWT/OIDC; verify alg, aud, iss, exp, nbf.
+- RBAC: define roles/permissions centrally; enforce in middleware.
+- For webhooks: HMAC signatures + replay protection.
+
+# Files & uploads
+- Validate MIME/size; store to S3/GCS with presigned URLs.
+- Scan uploads asynchronously if applicable.
+
+# AI-augment (Cursor)
+- Before refactors, ask Cursor for dependency graph of controllers→services→repos.
+- Generate route stubs from OpenAPI and wire through handler templates.
+- Always add tests with generated endpoints.

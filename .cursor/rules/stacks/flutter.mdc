@@ -1,0 +1,34 @@
+---
+description: "Flutter app rules: architecture, state mgmt, performance, accessibility, and CI."
+globs:
+  - "apps/*-flutter/**"
+  - "flutter/**"
+---
+
+# Architecture
+- Use Dart sound null safety; package structure: lib/{app,features,widgets,services,theme,utils}, test/**.
+- State management: Riverpod/Bloc; keep business logic out of Widgets.
+- Use Freezed for data classes and sealed unions.
+
+# UI/UX & a11y
+- Semantic widgets, large text support, contrast; respect platform theming.
+- Responsive layouts with LayoutBuilder/MediaQuery.
+
+# Networking & data
+- Dio/http with interceptors; retry + backoff.
+- JSON serialization with `json_serializable` or Freezed.
+
+# Performance
+- Avoid rebuilding heavy trees; const constructors; memoize selectors.
+- Defer heavy work with isolates when needed; cache images.
+
+# Security
+- Store secrets outside app; secure storage for tokens.
+- Cert pinning when supported.
+
+# Testing & CI
+- Unit, widget, and integration tests (Flutter Driver/Integration Test).
+- Golden tests for critical UI.
+
+# AI-augment (Cursor)
+- Ask Cursor to generate Feature skeletons: pages, controllers, providers/blocs, tests, and sample fixtures.

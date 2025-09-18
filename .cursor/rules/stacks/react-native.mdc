@@ -1,0 +1,39 @@
+---
+description: "React Native app rules: architecture, performance, testing, accessibility, and OTA practices."
+globs:
+  - "apps/*-mobile/**"
+  - "mobile/**"
+---
+
+# Architecture
+- Use TypeScript, React Navigation, Redux Toolkit/Zustand, RTK Query or SWR for data.
+- Folder: src/{app,components,screens,hooks,store,services,assets,theme,utils,types}.
+- Isolate platform APIs behind services; keep screens container-level only.
+
+# UI/UX & accessibility
+- Follow WCAG where applicable; use `accessibilityLabel`, semantics, focus order.
+- Dark mode & dynamic type; avoid hardcoded sizes—use DP/percentage and StyleSheet.
+- Keep 60 FPS: avoid heavy re-renders; memoize, FlatList with keyExtractor/getItemLayout.
+
+# Networking & state
+- Normalized API state; optimistic updates where safe with rollback.
+- Cache images with fast-image or equivalent.
+
+# Security
+- Secure storage for tokens; never in AsyncStorage plain.
+- SSL pinning when server supports it.
+- Avoid logging PII.
+
+# Performance
+- Use Hermes; enable Proguard/minify.
+- Split bundles and lazy-load feature screens.
+- Avoid large JSON in bridge; prefer native modules if needed.
+
+# Testing & CI
+- Unit with Jest + React Testing Library.
+- E2E with Detox/Appium.
+- Use feature toggles; enable OTA (CodePush) with changelog discipline.
+
+# AI-augment (Cursor)
+- Ask Cursor to propose component boundaries and memoization plan for new screens.
+- Generate RN screen scaffolds with test file and Storybook story (if used).

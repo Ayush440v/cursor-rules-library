@@ -1,0 +1,45 @@
+---
+description: "CI/CD rules: build, test, quality gates, packaging, deploy, and release management."
+globs:
+  - "**/*"
+---
+
+# Pipeline stages (minimum)
+1) **Validate**: checkout, cache deps, lint (code + markdown), typecheck, SAST/SCA.
+2) **Test**: unit → integration → e2e (smoke). Artifacts: coverage, junit.
+3) **Build**: reproducible builds; SBOM; image signing (cosign/sigstore) if containerized.
+4) **Scan**: container/image scan; IaC scan (tfsec/cfn-guard).
+5) **Deploy**: staging auto-deploy on main; prod via manual approval or GitOps.
+6) **Post-deploy**: migrations, health checks, synthetic tests, canary/rollback policy.
+
+# Quality gates
+- Block merge on: failing tests, coverage < target (project baseline), critical SAST/SCA findings, schema drift.
+- Generate and publish **OpenAPI**/schemas on each change and diff them.
+
+# Caching & speed
+- Use deterministic caches (hash lockfiles). Parallelize test shards. Store build/test artifacts for reuse.
+
+# Environments
+- Dev → Staging → Prod parity; config via env/secret managers; no env-specific branches.
+- Feature flags for risky changes; canary releases for major components.
+
+# Releases & versioning
+- **Conventional Commits**; auto-changelog; semantic version tags (`vX.Y.Z`).
+- Tag on main; release notes generated from commit messages.
+- Each release includes: migration notes, config changes, feature flags, rollback steps.
+
+# Rollbacks
+- Standard rollback command/runbook; revert migrations or apply compensating ones.
+- Keep previous artifact/images for N releases.
+
+# Observability gates
+- CI verifies tracing/log/metrics libraries present and configured in changed services.
+- Smoke tests validate `/healthz` and critical routes post-deploy.
+
+# Security in CI
+- Short-lived OIDC credentials for cloud deploys (no long-lived keys).
+- Protected branches; required reviews; CODEOWNERS for sensitive paths.
+
+# AI-augment (Cursor)
+- Ask Cursor to emit a pipeline plan from changed files (which tests to run, which services to build).
+- Ask Cursor to summarize risk and recommend canary scope from diff/labels.

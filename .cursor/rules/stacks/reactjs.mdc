@@ -1,0 +1,35 @@
+---
+description: "React web rules: app architecture, state, performance, a11y, testing, and security."
+globs:
+  - "apps/*-web/**"
+  - "web/**"
+  - "frontend/react/**"
+---
+
+# Architecture
+- TypeScript only; paths aliased via tsconfig.
+- Folder: src/{app, pages or routes, components, features, hooks, services, store, assets, styles, utils, types, tests}.
+- State: RTK/Zustand; remote state via RTK Query/SWR/TanStack Query.
+
+# Performance
+- Code-split by route and feature; lazy + Suspense.
+- Memoize pure components; `useMemo/useCallback` where impactful.
+- Virtualize long lists; avoid heavy work in render.
+
+# Security
+- Sanitize any HTML; CSP headers from server.
+- Don’t embed secrets; use env build-time vars.
+
+# a11y
+- Use semantic HTML; labels/roles; keyboard nav; focus management on route changes.
+
+# Testing
+- RTL + Jest/Vitest; user-centric tests.
+- Cypress/Playwright for e2e; add happy-path smoke to CI.
+
+# API & contracts
+- Client models generated from OpenAPI; strict decoding.
+- Uniform error handling & toasts.
+
+# AI-augment (Cursor)
+- Generate component + test in pairs; propose accessibility assertions.

@@ -1,0 +1,62 @@
+---
+description: "Database engineering rules: modeling, migrations, performance, reliability, and data governance."
+globs:
+  - "**/*"
+---
+
+# Scope
+Apply to relational (Postgres/MySQL), doc stores (MongoDB), KV (Redis/Dynamo), and search (OpenSearch/ES) used by this org.
+
+# Modeling & contracts
+- Start from **use-cases** → derive entities, access patterns, SLOs, and data volume estimates.
+- Prefer **normalized** relational schemas for transactional systems; denormalize only with explicit read-optimizations.
+- For document stores, define **canonical JSON schemas** with required fields, versioning, and validation at the write edge.
+- Define **primary keys** explicitly; avoid natural keys for mutability risks.
+- Adopt **naming conventions**: snake_case for tables/columns; singular table names for entities; explicit `_id`, `_at`, `_by`.
+
+# Migrations & versioning
+- All schema changes via migrations (no manual changes). Keep migrations **idempotent**, forward-only where possible.
+- Use **expand/contract** (backward compatible first; drop in a later release) for zero-downtime changes.
+- Each migration PR includes: risk note, rollback plan, and expected runtime on prod-sized data.
+
+# Access & patterns
+- Repository/DAO layer with **parameterized queries** only. No raw string concatenation.
+- For Postgres: prefer `SELECT <cols>` over `SELECT *`. Avoid implicit casts; index with intent.
+- Paginate with **keyset** pagination for large tables; **offset** only for small/ops views.
+- Cache read-heavy queries at the app or Redis with TTL and **invalidation strategy** documented.
+
+# Indexing & performance
+- Add indexes for frequent filters, joins, and uniqueness. Document index purpose in the migration.
+- Leverage **partial** and **covering** indexes where appropriate.
+- Guardrails: max query time SLOs, query planners checked before merging materially new queries.
+- Detect N+1 with integration tests and alerting in staging; prefer joins/batching.
+
+# Transactions & consistency
+- Default to **ACID** for OLTP; explicitly note consistency tradeoffs for NoSQL paths.
+- Use **transactions** for multi-write invariants; wrap with retries for serialization conflicts.
+- Idempotency keys for externally-triggered writes (webhooks, payment callbacks).
+
+# Sharding/partitioning (when needed)
+- Prefer **time-based partitioning** for large append-only tables; define retention and archiving jobs.
+- Document shard key choices and rebalancing plan before adoption.
+
+# Resilience & backups
+- Backups: daily full + point-in-time where supported. Test restore **monthly** with a runbook.
+- Separate prod vs non-prod credentials and clusters. Enforce **least privilege**.
+- DR: define **RTO/RPO** targets per datastore; replicate across AZs/regions as required.
+
+# Data lifecycle & governance
+- Tag PII/PHI fields and maintain a **data inventory** (owner, retention, lawful basis).
+- Apply retention policies; implement delete/erasure requests where required (GDPR/DPDPA).
+- Encrypt at rest (KMS/CMKs) and in transit (TLS). Mask sensitive fields in lower environments.
+
+# Observability
+- Emit DB metrics: latency (p95/p99), QPS, errors, saturation (connections, CPU/IO).
+- Log slow queries with bound parameters; include request correlation IDs.
+
+# Testing
+- Migration tests on prod-like snapshots (redacted). Contract tests for ORM/queries.
+- Seed data fixtures for integration tests; avoid network in unit tests.
+
+# AI-augment (Cursor)
+- Ask Cursor to: (1) generate migration diff plans with “expand/contract”, (2) produce index proposals from query examples, (3) suggest test cases for invariants and N+1 traps.

@@ -1,0 +1,40 @@
+---
+description: "Django backend rules: project layout, DRF, security, ORM practices, and testing."
+globs:
+  - "apps/*-django/**"
+  - "backend/**/django/**"
+---
+
+# Project
+- Use Django LTS + DRF; settings split: base/dev/test/prod, read from env with validation.
+- Apps are feature-scoped; keep `models/serializers/views/urls/tasks/tests` per app.
+
+# Security
+- `SECURE_*` settings on in prod (HSTS, SSL redirect, proxy SSL header).
+- CSRF enabled; session cookies HttpOnly, Secure, SameSite.
+- DRF throttling & permission classes; default IsAuthenticated unless truly public.
+- Input validation in serializers; never trust request.data blindly.
+
+# ORM & data
+- Use select_related/prefetch_related to avoid N+1.
+- Migrations are forward-only; add data migrations with idempotency.
+- Soft deletes where necessary; add unique constraints & indexes.
+
+# API
+- DRF viewsets/routers; versioned URLs `/api/v1/...`.
+- Schema via drf-spectacular or drf-yasg; keep schemas in CI.
+- Consistent error envelope.
+
+# Tasks
+- Celery/RQ for background work; retry with backoff; idempotency keys for external IO.
+
+# Observability
+- Django logging to JSON; add request ID middleware.
+- Health checks endpoint; Prometheus exporter or OpenTelemetry.
+
+# Testing
+- pytest + pytest-django; factory_boy + faker.
+- Use transactions, fixtures, and coverage gates.
+
+# AI-augment (Cursor)
+- Ask Cursor to map models ↔ serializers ↔ viewsets from the schema and generate tests.

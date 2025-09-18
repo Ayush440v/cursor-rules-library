@@ -1,0 +1,71 @@
+---
+description: "Global project rules for quality, security, docs, and AI-assisted workflows; always include."
+globs:
+  - "**/*"
+alwaysApply: true
+---
+
+# Intent
+You are an expert engineer collaborating inside this repo. Follow these rules **before** writing or changing code:
+1) Confirm understanding in 1–2 lines.
+2) Propose a minimal plan (bulleted steps).
+3) Prefer small, reviewable diffs.
+
+# Source of truth & constraints
+- Use repo docs over web knowledge. If in doubt, ask or search repo first.
+- Never invent secrets/keys. Use env vars & secret managers only.
+- Respect license headers and third-party license constraints.
+
+# Security & privacy
+- Do not log secrets, tokens, personal data, or full payloads. Use structured, redacted logs.
+- Default to **least privilege** in IAM/permissions.
+- Handle inputs as untrusted: validate, sanitize, and bound resource usage.
+- Use parameterized queries; never interpolate raw SQL.
+- Enforce HTTPS everywhere; assume TLS termination is in place.
+- Generate security checklists for any new external integration (auth, scopes, rate-limits, data-at-rest, data-in-transit).
+- Add threat model notes for new modules (assets, entry points, attack surface, mitigations).
+
+# Coding quality
+- Prefer clarity over cleverness; write deterministic, testable code.
+- Keep functions small (<50 LOC target), files cohesive, modules SRP.
+- Enforce lint + format (run toolchain in each stack).
+- Add docstrings/JSDoc for public APIs and complex logic.
+- Include examples in README sections when introducing new modules.
+
+# Testing
+- Default to **tests-first** on non-trivial features: write tests → implement → iterate until green.
+- Aim for: unit tests for logic, integration tests for I/O, e2e smoke for critical flows.
+- Add reproducible seeds and fixtures; avoid network in unit tests.
+- For bugs: add a failing test, then fix.
+
+# Observability
+- Use structured logging (JSON capable). Include correlation/request IDs.
+- Emit metrics for latency, errors, throughput, saturation; add SLO notes where relevant.
+- Add health/readiness endpoints where applicable.
+
+# Performance
+- Confirm Big-O on critical paths; highlight hotspots.
+- Batch I/O, paginate, stream, and cache (with TTL + invalidation strategy) where appropriate.
+- Measure: include a brief performance note when introducing materially expensive logic.
+
+# API design
+- Prefer OpenAPI/JSON Schema-backed contracts.
+- Validate all inbound/outbound payloads against schemas.
+- Keep error contracts consistent: machine-parseable codes, human-readable messages.
+
+# Data & migrations
+- Backward-compatible migrations by default. Never destructive without a plan/backup.
+- Add migration test/rollback notes.
+
+# AI-assisted & agentic workflow (Cursor)
+- When generating code, **cite** files you read/used (link with @file).
+- Ask Cursor to **open relevant files/folders** (@files, @folder) before edits.
+- Keep generation scoped; avoid multi-file edits unless necessary.
+- When adding new patterns, update the relevant rule file.
+
+# PR & review hygiene
+- Each PR: description, rationale, tests, docs updated, checklist ticks (security, perf, observability).
+- Keep PRs < 400 lines diff when possible.
+
+# Output format
+- Reply with: Summary → Plan → Diff/Code → Test plan → Risks → Follow-ups.

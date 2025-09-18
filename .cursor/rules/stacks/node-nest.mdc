@@ -1,0 +1,52 @@
+---
+description: "NestJS backend rules: modules, providers, DTO validation, guards, interceptors, and testing."
+globs:
+  - "apps/*-nest/**"
+  - "backend/**/nest/**"
+---
+
+# Architecture
+- Feature-first modules: `*/{module,controller,service}.ts`, plus `dto/`, `entities/`, `guards/`, `interceptors/`, `pipes/`.
+- Strong typing with `strict` TS; no `any`.
+- Config via `@nestjs/config` with schema validation (Zod/Joi).
+
+# Controllers & DTOs
+- Define DTOs with class-validator + class-transformer; whitelist=true, forbidNonWhitelisted=true, transform=true.
+- Controllers stay thin; business logic in services.
+
+# Providers & DI
+- Prefer interface-based providers. Bind infra adapters in module `providers`.
+- Repositories encapsulate ORM (Prisma/TypeORM/Drizzle).
+
+# Cross-cutting
+- Global exception filter maps to uniform error envelope.
+- Interceptors: Logging (reqId), Timeout, Cache (where safe).
+- Guards: AuthGuard(JWT/OIDC) + RolesGuard for RBAC.
+- Pipes: ValidationPipe globally with strict options.
+
+# Security
+- Helmet in main bootstrap; CORS restrict origins.
+- Rate limiting via `@nestjs/throttler`.
+- Secrets from env only; never hardcode.
+
+# Observability
+- `nestjs-pino` for structured logs; include context (module, handler).
+- Health via `@nestjs/terminus` for DB/cache/deps.
+- Metrics with `@willsoto/nestjs-prometheus`.
+
+# Performance
+- Cache interceptor for read-heavy endpoints with short TTLs + cache keys.
+- Database indexes, pagination defaults, and capped `limit`.
+
+# Testing
+- Unit: services with `TestingModule` + test doubles.
+- Integration: e2e with `@nestjs/testing` + supertest.
+- Contract tests vs OpenAPI.
+
+# API & versioning
+- Swagger module (but do not enable in prod by default).
+- URI versioning + deprecation headers.
+
+# AI-augment (Cursor)
+- Ask Cursor to scaffold modules with providers and DTOs from a given OpenAPI path.
+- Generate guards/interceptors templates and wire into module imports.

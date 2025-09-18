@@ -1,0 +1,33 @@
+---
+description: "Next.js (App Router) rules: SSR/SSG/ISR strategy, data fetching, security, and performance."
+globs:
+  - "apps/*-next/**"
+  - "web/**/next/**"
+  - "frontend/next/**"
+---
+
+# App Router & structure
+- Use `/app` directory with route groups and server components by default.
+- Client components **only** for interactivity; keep logic server-side where possible.
+
+# Data fetching & caching
+- Use fetch with Request/Response caching options (`cache`, `revalidate`) and Route Handlers for server APIs.
+- For dynamic data: ISR with `revalidate` seconds; for private data, no cache.
+
+# Security
+- Edge/runtime env separation; never expose server secrets to client.
+- Use middleware for auth/redirects; set CSP, XFO, XSSP headers.
+
+# Performance
+- Optimize images with `next/image`; fonts via `next/font`.
+- Bundle-analyze; aggressively code-split & tree-shake.
+- Prefer `dynamic()` and `suspense` patterns for heavy widgets.
+
+# a11y & UX
+- Ensure metadata is complete (SEO); proper landmarks; focus reset on navigation.
+
+# Testing
+- RTL + Playwright; test server actions and route handlers.
+
+# AI-augment (Cursor)
+- Ask Cursor to propose SSR/SSG/ISR matrix per route and annotate `revalidate` choices.
